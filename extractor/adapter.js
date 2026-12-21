@@ -36,7 +36,9 @@ function vhdStatus(doc, opts) {
   for (const m of doc.t.matchAll(VHD_RE)) {
     const c = coreContextOf(doc, m.index, m.index + m[0].length, {referenceDate: opts && opts.referenceDate}); if (c.family) continue;
     const sent = sentenceText(doc, m.index);
-    const v = /\b(?:negativ[oa]|no reactiv[oa]|no detect\w+|sin (?:coinfeccion|infeccion)|descarta\w*|no (?:presenta|tiene|hay)|ausencia|niega)\b/.test(sent) ? 'neg'
+    // La negación debe estar en la misma cláusula que la mención de VHD (no en cualquier parte de la frase): «No hay dudas: VHB-VHD» no descarta el VHD.
+    const clause = doc.t.slice(doc.sentenceAt(m.index).start, m.index).split(/[,;:]/).pop() + ' ' + doc.t.slice(m.index, m.index + m[0].length + 40).split(/[,;:.]/)[0];
+    const v = /\b(?:negativ[oa]|no reactiv[oa]|no detect\w+|sin (?:coinfeccion|infeccion)|descarta\w*|no (?:presenta|tiene|hay)|ausencia|niega)\b/.test(clause) ? 'neg'
       : /\b(?:pendiente|solicit\w+|serologia|\banti-?(?:vhd|hdv)\b|a descartar|estudio de)\b/.test(sent) || c.uncertain ? 'pend' : 'pos';
     if (rank[v] > rank[st]) st = v;
   }

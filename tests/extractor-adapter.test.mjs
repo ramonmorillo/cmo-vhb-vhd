@@ -96,3 +96,10 @@ test('configuración y motor de cálculo de app.js siguen fijados por hash (sin 
   assert.equal(h(src.slice(0, src.indexOf('const STORAGE_KEYS'))), expected.configuracion);
   assert.equal(h(src.slice(src.indexOf('function calculateStratification'), src.indexOf('function renderResult'))), expected.calculo);
 });
+
+test('patientType: una negación en otra cláusula no descarta VHD ni convierte «VHB-VHD» en «VHB» firme', () => {
+  const r = run('No hay dudas diagnósticas: VHB-VHD.').variables.patientType;
+  assert.ok(!(r.status === 'green' && r.value === 'VHB'), 'no debe resultar VHB firme');
+  assert.equal(run('Paciente con VHB-VHD.').variables.patientType.value, 'VHB-VHD');
+  assert.equal(run('Hepatitis B crónica. Sin coinfección por VHD.').variables.patientType.value, 'VHB');
+});
