@@ -4,6 +4,8 @@ import * as A from './assessment.mjs';
 import { createReport, reportToText, reportToHtml, exportEnvelope, toCsv, escapeHtml as esc, INTERVENTION_STATUSES } from './vendor/cmo-ds/cmo-report.js';
 import { reportToPdf } from './vendor/cmo-ds/cmo-pdf.js';
 import { confirmDialog, copyText, download, guardUnsaved, printHtml, safeFilename, toast } from './vendor/cmo-ds/cmo-flow.js';
+import { mountExtractorPanel } from './vendor/cmo-ds/cmo-extractor-panel.js';
+import { adapter, withCase } from './extractor/adapter.js';
 
 const E = window.CMO_ENGINE;
 const $ = id => document.getElementById(id);
@@ -50,7 +52,7 @@ function renderExtras() {
 }
 
 document.addEventListener('cmo:result', () => { lastForm = E.collectFormData(); dirty = true; renderExtras(); });
-document.addEventListener('cmo:reset', () => { lastForm = null; dirty = false; $('flowExtras').hidden = true; });
+document.addEventListener('cmo:reset', () => { lastForm = null; dirty = false; $('flowExtras').hidden = true; extractorPanel.reset(); });
 
 $('copyBtn').addEventListener('click', async () => {
   const c = current(); if (!c) return;
@@ -92,5 +94,25 @@ $('deletePatientBtn').addEventListener('click', async () => {
   E.startNewRecord();
   E.setStorageStatus('Paciente eliminado.');
   toast('Paciente eliminado.');
+});
+// Panel común de extracción asistida (DS). El motor de app.js no se toca: el panel solo mueve los mismos controles que el usuario
+// (radios «Sí/No/Pendiente» y el selector de tipo) y dispara su evento «change», de modo que el cálculo en vivo es el original.
+const ITEMS = E.APP_CONFIG.domains.flatMap(d => d.items);
+const engine = { calculateStratification: E.calculateStratification, findItem: id => ITEMS.find(i => i.id === id) };
+const fire = el => el.dispatchEvent(new Event('change', { bubbles: true }));
+const extractorPanel = mountExtractorPanel($('extractorPanel'), {
+  adapter, uncertaintyAdapter: () => withCase(engine),
+  referenceDate: () => new Date().toISOString().slice(0, 10),
+  dimensionLabels: { context: 'Tipo de paciente', severidad: 'Severidad de la enfermedad hepática', comorbilidad: 'Comorbilidad y complejidad clínica', farmacoterapia: 'Complejidad farmacoterapéutica', contexto: 'Contexto asistencial', adherencia: 'Adherencia y automanejo' },
+  optionsOf: id => id === 'patientType' ? { type: 'choice', options: [{ value: 'VHB', label: 'VHB' }, { value: 'VHB-VHD', label: 'VHB-VHD' }] } : ITEMS.some(i => i.id === id) ? { type: 'choice', options: [{ value: 'yes', label: 'Sí' }, { value: 'no', label: 'No' }] } : null,
+  get: id => id === 'patientType' ? $('patientType').value : (E.getFactorState(id) === 'pending' ? '' : E.getFactorState(id)),
+  set: (id, value) => {
+    if (id === 'patientType') { if (!['VHB', 'VHB-VHD'].includes(value)) return { ok: false, message: 'Valor no válido.' }; $('patientType').value = value; fire($('patientType')); return { ok: true }; }
+    const radio = document.querySelector(`input[data-tri="${id}"][value="${value}"]`);
+    if (!radio || !['yes', 'no'].includes(value)) return { ok: false, message: 'Valor no válido para esta variable.' };
+    radio.checked = true; fire(radio); return { ok: true };
+  },
+  clear: id => { if (id === 'patientType') { $('patientType').value = ''; fire($('patientType')); return; } const radio = document.querySelector(`input[data-tri="${id}"][value="pending"]`); if (radio) { radio.checked = true; fire(radio); } },
+  confirmed: () => Object.fromEntries(ITEMS.map(i => [i.id, E.getFactorState(i.id)]).filter(([, v]) => v === 'yes' || v === 'no'))
 });
 guardUnsaved(() => dirty && !!E.state.lastResult);

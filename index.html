@@ -8,6 +8,7 @@
     <meta name="theme-color" content="#14203a" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="vendor/cmo-ds/cmo-flow.css" />
+    <link rel="stylesheet" href="vendor/cmo-ds/cmo-extractor-panel.css" />
     <link rel="stylesheet" href="cmo-visual.css" />
     <script type="application/json" id="cmo-app-meta">
       {
@@ -130,35 +131,7 @@
           compatibles con la escala, muestra evidencias y permite volcarlas al formulario para estratificar.
         </p>
 
-        <div class="ai-grid">
-          <label>
-            Texto clínico o análisis de IA externo (no identificativo)
-            <textarea id="aiAnalysisInput" rows="8" placeholder="Ej.: Paciente VHB-VHD con cirrosis descompensada, función renal alterada y polimedicación..."></textarea>
-          </label>
-          <aside class="ai-help">
-            <h3>Uso seguro</h3>
-            <ul>
-              <li>No pegue nombre, DNI, teléfono, dirección ni correo.</li>
-              <li>Revise manualmente cada variable antes de aplicar.</li>
-              <li>La detección es heurística local; no envía datos a servidores.</li>
-            </ul>
-          </aside>
-        </div>
-
-        <div class="actions compact">
-          <button id="runAiExtractionBtn" class="btn primary" type="button">Analizar y extraer variables</button>
-          <button id="applyAiExtractionBtn" class="btn secondary" type="button" disabled>Aplicar al formulario</button>
-          <button id="clearAiExtractionBtn" class="btn ghost" type="button">Limpiar extracción</button>
-        </div>
-
-        <p id="aiExtractionStatus" class="status" aria-live="polite"></p>
-        <div id="aiExtractionSummary" class="ai-summary hidden" aria-live="polite"></div>
-        <div class="table-wrap hidden" id="aiExtractionTableWrap" tabindex="0" role="region" aria-label="Variables detectadas por la extracción asistida">
-          <table class="patients-table" aria-label="Variables extraídas del texto">
-            <thead><tr><th>Variable</th><th>Estado</th><th>Confianza</th><th>Evidencia</th></tr></thead>
-            <tbody id="aiExtractionTableBody"></tbody>
-          </table>
-        </div>
+        <div id="extractorPanel"></div>
       </section>
 
       <section id="patientSection" class="card">
