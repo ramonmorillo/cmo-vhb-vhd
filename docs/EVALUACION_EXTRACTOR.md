@@ -49,7 +49,7 @@ Banco: 36 casos inventados (12 dev + 24 eval), redactados por el desarrollo. 13 
 | Total (36) | CMO Clinical Extractor | 98.7 % (151/153) | 100.0 % | 99.3 | 2 | 0 | 116/125 | 0 | 0 | 0 | 0 | 1.32 |
 
 Lectura (datos objetivos):
-- El extractor anterior solo propone «Sí» (nunca «No» ni revisión): 15 propuestas firmes sin respaldo (p. ej. «delta»/«coinfección» → VIH/VHD, «interacción» → interacciones, «ERC» sin contexto), 9 valores erróneos (p. ej. VHD negado → VHB-VHD, antecedentes familiares atribuidos al paciente), 23 errores de puntuación y 3 casos con prioridad sobreestimada.
+- El extractor anterior solo propone «Sí» (nunca «No» ni revisión): 15 propuestas firmes sin respaldo y 9 valores erróneos en el banco; ejemplos observados: «VIH negativo» → coinfección VIH/VHD «Sí» (D01, E01, E12), antecedentes familiares atribuidos al paciente (D04, E03), una mención a «interacciones» → «Sí» (D05, E19), ascitis de hace 8 meses → descompensación «Sí» (D05), VHD en el padre → tipo VHB-VHD (E17). Además 23 errores de puntuación y 3 casos con prioridad sobreestimada.
 - El adaptador nuevo: 0 propuestas firmes indebidas, 0 valores erróneos, 0 errores de puntuación, 0 sobreestimaciones de prioridad en este banco.
 - Falsos negativos del adaptador: **2/153**, ambos en el caso en inglés (E06; no es objetivo de la herramienta). Se contabiliza como fallo.
 
@@ -73,7 +73,7 @@ Interpretación y cautelas:
 2. «Cirrosis» (4) y «cirrosis descompensada» (2) son aditivas; el modelo no indica si la descompensación presupone cirrosis.
 3. «Interacciones potencialmente significativas», «fármaco de nueva comercialización» y «función renal alterada» no tienen criterio operativo (listado o corte).
 4. «Adherencia subóptima documentada» no define instrumento ni corte.
-5. Extractor anterior: patrones laxos («delta», «coinfección», «interacción», «erc»), tipo de paciente VHB-VHD aunque el VHD esté negado, ventana de negación de 40 caracteres, y campo de «confianza» Alta/Media que solo depende de la longitud del patrón (no es una probabilidad). `generatedAt` usa el reloj del sistema.
+5. Extractor anterior: patrones laxos (p. ej. «vih» sin contexto, «interacción»), sin distinción de familiares ni de ventanas temporales, ventana de negación de 40 caracteres, y campo de «confianza» Alta/Media que solo depende de la longitud del patrón (no es una probabilidad). `generatedAt` usa el reloj del sistema.
 
 ## 6. Limitaciones y pendientes
 
