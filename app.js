@@ -289,15 +289,9 @@ function bindEvents() {
   const form = document.getElementById('stratificationForm');
   const resetBtn = document.getElementById('resetBtn');
   const detailsPanel = document.getElementById('detailsPanel');
-  const runAiExtractionBtn = document.getElementById('runAiExtractionBtn');
-  const applyAiExtractionBtn = document.getElementById('applyAiExtractionBtn');
-  const clearAiExtractionBtn = document.getElementById('clearAiExtractionBtn');
 
   form.addEventListener('submit', onSubmit);
   resetBtn.addEventListener('click', onReset);
-  runAiExtractionBtn.addEventListener('click', onRunAiExtraction);
-  applyAiExtractionBtn.addEventListener('click', onApplyAiExtraction);
-  clearAiExtractionBtn.addEventListener('click', clearAiExtraction);
 
   detailsPanel.addEventListener('toggle', () => {
     localStorage.setItem(STORAGE_KEYS.detailsOpen, JSON.stringify(detailsPanel.open));
@@ -324,20 +318,6 @@ function bindEvents() {
 
   document.getElementById('patientType').addEventListener('change', updateLiveAssessment);
   updateLiveAssessment();
-}
-
-function onRunAiExtraction() {
-  const text = document.getElementById('aiAnalysisInput').value.trim();
-  if (!text) {
-    setAiExtractionStatus('Pegue un análisis IA o resumen clínico no identificativo antes de extraer.', true);
-    return;
-  }
-
-  const extraction = extractFromAiAnalysis(text);
-  state.lastAiExtraction = extraction;
-  renderAiExtraction(extraction);
-  document.getElementById('applyAiExtractionBtn').disabled = false;
-  setAiExtractionStatus(`Extracción completada: ${extraction.detectedFactors.length} variable/s activas detectadas. Revise antes de aplicar.`);
 }
 
 function extractFromAiAnalysis(text) {
@@ -392,63 +372,6 @@ function isNegated(normalizedText, index) {
   const windowText = normalizedText.slice(Math.max(0, index - 40), index);
   const clause = ` ${windowText.split(/[.,;:\n]| pero | aunque | sino | sin embargo /).pop()}`;
   return APP_CONFIG.aiExtraction.negationTerms.some((term) => clause.includes(` ${normalizeText(term)}`));
-}
-
-function renderAiExtraction(extraction) {
-  const summary = document.getElementById('aiExtractionSummary');
-  const tableWrap = document.getElementById('aiExtractionTableWrap');
-  const tbody = document.getElementById('aiExtractionTableBody');
-
-  summary.classList.remove('hidden');
-  tableWrap.classList.remove('hidden');
-  summary.innerHTML = `<strong>Tipo sugerido:</strong> ${extraction.patientType || 'No detectado'} · <strong>Variables activas:</strong> ${extraction.detectedFactors.length}`;
-  tbody.innerHTML = '';
-
-  extraction.rows.forEach((row) => {
-    const tr = document.createElement('tr');
-    [row.label, row.detected ? 'Detectada' : 'No detectada', row.confidence, row.evidence].forEach((value) => {
-      const cell = document.createElement('td');
-      cell.textContent = String(value ?? '');
-      tr.appendChild(cell);
-    });
-    tbody.appendChild(tr);
-  });
-}
-
-function onApplyAiExtraction() {
-  const extraction = state.lastAiExtraction;
-  if (!extraction) {
-    setAiExtractionStatus('No hay extracción disponible para aplicar.', true);
-    return;
-  }
-
-  if (extraction.patientType) {
-    document.getElementById('patientType').value = extraction.patientType;
-  }
-
-  // Solo lo detectado se incorpora (como «Sí»); lo no mencionado conserva su estado: la ausencia de mención no es «No».
-  document.querySelectorAll('input[type="checkbox"][data-item-id]').forEach((checkbox) => {
-    if (extraction.factors[checkbox.dataset.itemId]) setFactorState(checkbox.dataset.itemId, 'yes');
-  });
-
-  updateLiveAssessment();
-  setAiExtractionStatus('Variables detectadas aplicadas como «Sí»; el resto sigue como estaba (pendiente o ya valorado). Revise el resultado y pulse “Estratificar paciente”.');
-  document.getElementById('stratificationSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function clearAiExtraction() {
-  state.lastAiExtraction = null;
-  document.getElementById('aiAnalysisInput').value = '';
-  document.getElementById('applyAiExtractionBtn').disabled = true;
-  document.getElementById('aiExtractionSummary').classList.add('hidden');
-  document.getElementById('aiExtractionTableWrap').classList.add('hidden');
-  setAiExtractionStatus('');
-}
-
-function setAiExtractionStatus(message, isError = false) {
-  const el = document.getElementById('aiExtractionStatus');
-  el.textContent = message;
-  el.classList.toggle('error', isError);
 }
 
 function updateLiveAssessment() {

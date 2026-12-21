@@ -3,6 +3,7 @@
   "version": "1.1.0",
   "scripts": {
     "test": "node --test",
+    "eval:extractor": "node scripts/eval-extractor.mjs",
     "test:e2e": "node --test tests/e2e/flow.e2e.mjs"
   },
   "type": "module"
